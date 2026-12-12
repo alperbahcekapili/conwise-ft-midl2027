@@ -1,0 +1,9 @@
+source,selected_combo,mean_src_val,dataset,mean_test,std_test,zero_shot
+busi,0,80.56,busi,71.75,0.65,nan
+busi,0,80.56,buid,68.52,1.6,72.22
+busi,0,80.56,busbra,65.37,6.12,61.84
+busi,0,80.56,udiat,79.49,12.36,50.0
+btmri,0,81.25,btmri,86.33,0.69,nan
+btmri,0,81.25,btmri_p,82.9,2.26,61.8
+btmri,0,81.25,btmri_s,81.29,2.46,58.03
+btmri,0,81.25,brisc,81.63,3.37,53.1

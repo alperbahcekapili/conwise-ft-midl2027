@@ -1,0 +1,66 @@
+# ------ root_path/dataset_name ------
+# BiomedCoOp data root; overridden on the command line (extract_features.py --root_path).
+root_path: '/path/to/biomedcoop_data/'
+output_dir: './results'
+
+# ------ Basic Config ------
+method: 'ContrastivePlus_BiomedCLIP_v1'
+shots: 1
+tasks: 3
+backbone: 'ViT-B/16'
+clip_model: "BiomedCLIP"
+
+# ------ Hyper Parameters ------
+batch_size: 64
+
+# ------ ConWise-FT specific ------
+proj_lr: 0.001
+optim: 'adam'
+scale: 100.0
+supcon_lambda: 1.0
+supcon_temperature: 0.1
+text_emb_cont: False
+
+# Text prototypes: mean of BiomedCoOp's per-class LLM prompt ensembles
+# (trainers/prompt_templates.py, BIOMEDCOOP_TEMPLATES).
+use_biomedcoop_templates: True
+
+# Number of augmented views per training image (the grid below sets 100).
+n_views: 10
+
+linear_proj_head_weight_path: null
+save_proj: True
+
+# ------ Post-training WiSE-FT blend ------
+#   proj_eval = (1 - alpha) * proj_init + alpha * proj_trained
+# alpha=0 is the zero-shot head, alpha=1 is the trained head. The alpha with the
+# highest val accuracy (ties: lower val loss) is kept.
+wise_alphas: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+
+# Number of final epochs to average for tail-SWA (0 disables). The method in
+# the paper uses no tail-SWA; every script in this repository runs with 0.
+swa_tail_epochs: 0
+
+# ------ Fixed-epoch training (no early stopping) ------
+# Training runs straight through to max(checkpoint_epochs); the projection is
+# scored at each milestone. The paper reports epoch 50.
+checkpoint_epochs: [50]
+
+# ------ Hyperparameter search ------
+# hp_search=True makes main.py train the whole hp_grid (all combos batched).
+hp_search: False
+
+# 18-configuration grid (used by main.py for the single default configuration,
+# lr 1e-3 / lambda 1 / tau 0.05). The paper's 432-configuration grid is passed on
+# the command line (scripts/run_sweeps.sh) or set in run_soup.py / run_b2n.py /
+# run_dg.py.
+hp_grid:
+  proj_lr: [0.0005, 0.00075, 0.001]
+  supcon_lambda: [0.1, 0.5, 1.0]
+  supcon_temperature: [0.05, 0.1]
+  n_views: [100]
+
+# Load exact BiomedCoOp few-shot draws (split_fewshot/shot_K-seed_N.json) per seed.
+fewshot_split_files: False
+# Precomputed features from extract_features.py (<feature_dir>/<DATASET>/...).
+feature_dir: ""
